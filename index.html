@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Love Mail</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Allura&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  height:100vh;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      #f5f0e8,
+      #f5f0e8 2px,
+      #f2ede5 2px,
+      #f2ede5 4px
+    );
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+
+/* ---------- TITLE ---------- */
+.title{
+  position:absolute;
+  top:40px;
+  text-align:center;
+  z-index:5;
+}
+.title h1{
+  font-family:'Playfair Display',serif;
+  letter-spacing:4px;
+}
+.title p{
+  font-family:'Allura',cursive;
+  color:#b11226;
+  font-size:26px;
+}
+
+/* ---------- ENVELOPE ---------- */
+.envelope-wrap{
+  position:relative;
+  width:340px;
+  height:240px;
+  cursor:pointer;
+  transition:.8s ease;
+}
+.envelope{
+  width:100%;
+  height:100%;
+  background:#b11226;
+  border-radius:10px;
+  box-shadow:0 35px 60px rgba(0,0,0,.35);
+  position:absolute;
+}
+.flap{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:#c4162d;
+  clip-path:polygon(0 0,100% 0,50% 55%);
+  transform-origin:top;
+  transition:.9s ease;
+  z-index:4;
+}
+
+/* ---------- CARDS ---------- */
+.card{
+  position:absolute;
+  width:300px;
+  height:200px;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      #f3eadf,
+      #f3eadf 2px,
+      #efe4d7 2px,
+      #efe4d7 4px
+    );
+  top:20px;
+  left:20px;
+  border-radius:6px;
+  box-shadow:0 15px 40px rgba(0,0,0,.25);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  opacity:0;
+  transform:translateY(60px);
+  transition:.9s ease;
+  text-align:center;
+  pointer-events:auto;
+  z-index:3;
+}
+
+.card small{
+  font-family:'Allura',cursive;
+  font-size:22px;
+}
+.card h2{
+  font-family:'Allura',cursive;
+  font-size:42px;
+}
+
+/* ---------- STATES ---------- */
+.open .flap{transform:rotateX(180deg)}
+.open .card1{opacity:1;transform:translateY(-50px)}
+
+.step2 .card1{opacity:0}
+.step2 .card2{opacity:1;transform:translateY(-50px)}
+
+.step3 .card2{opacity:0}
+.step3 .card3{opacity:1;transform:translateY(-50px)}
+
+.hide{opacity:0;pointer-events:none}
+
+/* ---------- BUTTON ---------- */
+.btn{
+  margin-top:18px;
+  padding:10px 26px;
+  background:#b11226;
+  color:white;
+  border-radius:4px;
+  font-family:'Playfair Display',serif;
+  cursor:pointer;
+}
+
+/* ---------- GIFT PANEL ---------- */
+.panel{
+  width:200px;
+  height:120px;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      #ff9eb5,
+      #ff9eb5 6px,
+      #ffb7c8 6px,
+      #ffb7c8 12px
+    );
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-top:15px;
+  cursor:pointer;
+}
+.panel::before{
+  content:"♥";
+  color:white;
+  font-size:42px;
+}
+
+/* ---------- FINAL PAGE ---------- */
+.invite{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  opacity:0;
+  transition:1s ease;
+}
+.invite.show{opacity:1}
+
+.invite h1,.invite p{
+  font-family:'Allura',cursive;
+  color:#b11226;
+  text-align:center;
+}
+.invite h1{font-size:56px}
+.invite p{font-size:34px;line-height:1.6}
+</style>
+</head>
+
+<body>
+
+<div class="title">
+  <h1>LOVE MAIL</h1>
+  <p>click the envelope to open</p>
+</div>
+
+<div class="envelope-wrap" id="env">
+  <div class="envelope"></div>
+  <div class="flap"></div>
+
+  <!-- Card 1 -->
+  <div class="card card1">
+    <small>to the love of my life</small>
+    <h2>OZOZ</h2>
+    <div class="btn" id="next1">Continue</div>
+  </div>
+
+  <!-- Card 2 -->
+  <div class="card card2">
+    <h2>happy valentines<br>habeby</h2>
+    <div class="btn" id="next2">Continue</div>
+  </div>
+
+  <!-- Card 3 -->
+  <div class="card card3">
+    <h2>Surprise gifts<br>for you</h2>
+    <div class="panel" id="gift"></div>
+  </div>
+</div>
+
+<div class="invite" id="invite">
+  <h1>You are invited</h1>
+  <p>
+    to a Valentine Date Night<br><br>
+    14 / 2 / 2026<br><br>
+    Arigato Sushi Grill
+  </p>
+</div>
+
+<script>
+const env = document.getElementById("env")
+const next1 = document.getElementById("next1")
+const next2 = document.getElementById("next2")
+const gift = document.getElementById("gift")
+const invite = document.getElementById("invite")
+
+env.addEventListener("click", () => {
+  if (!env.classList.contains("open")) {
+    env.classList.add("open")
+  }
+})
+
+next1.addEventListener("click", (e) => {
+  e.stopPropagation()
+  env.classList.add("step2")
+})
+
+next2.addEventListener("click", (e) => {
+  e.stopPropagation()
+  env.classList.add("step3")
+})
+
+gift.addEventListener("click", (e) => {
+  e.stopPropagation()
+  env.classList.add("hide")
+  setTimeout(() => invite.classList.add("show"), 700)
+})
+</script>
+
+</body>
+</html>
